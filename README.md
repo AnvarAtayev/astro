@@ -11,13 +11,13 @@ Generate beautiful astronomical diagrams in Typst.
 Import the package at the top of your Typst document:
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 ```
 
 `astro` is built on top of [CeTZ](https://github.com/cetz-package/cetz), so all bodies must be drawn inside a `cetz.canvas` block:
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 #import "@preview/cetz:0.5.0"
 
 #cetz.canvas({
@@ -46,7 +46,7 @@ You have many celestial bodies to choose from. The current implementation includ
 | `pluto()` | Pluto |
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 #import "@preview/cetz:0.5.0"
 #import cetz.draw: *
 
@@ -104,7 +104,7 @@ The following phases are supported:
 | `"last crescent"` | Thin crescent on the left |
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 #import "@preview/cetz:0.5.0"
 #import cetz.draw: *
 
@@ -136,7 +136,7 @@ The following phases are supported:
 You can compose celestial bodies freely on a CeTZ canvas to diagram orbital systems. Bodies accept a `center` parameter for positioning, allowing you to recreate any arrangement:
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 #import "@preview/cetz:0.5.0"
 #import cetz.draw: *
 
@@ -158,10 +158,10 @@ You can compose celestial bodies freely on a CeTZ canvas to diagram orbital syst
 
 ### Sphere geometry
 
-Latitude parallels, surface points, and launch orbits use an orthographic view. Draw the back half, then the planet, then the front half:
+Orthographic overlays share one projection and one curve drawer. `parallel` and `meridian` are the geographic cases of `small-circle` and `sphere-curve`. `circular-orbit` takes a plane normal; `launch-orbit` builds that normal from a site and heading. Draw the back half, then the planet, then the front half:
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 #import "@preview/cetz:0.5.0"
 #import cetz.draw: *
 
@@ -169,12 +169,12 @@ Latitude parallels, surface points, and launch orbits use an orthographic view. 
 
 #cetz.canvas({
   parallel(0deg, stroke: white + 0.7pt, pass: "back")
-  parallel(28.5deg, stroke: rgb("#fbbf24") + 0.8pt, pass: "back")
-  launch-orbit(28.5deg, 0deg, 45deg, stroke: white + 0.9pt, pass: "back")
+  meridian(0deg, stroke: white + 0.6pt, pass: "back")
+  circular-orbit((0.35, 0, 1), radius: 1.2, stroke: white + 0.9pt, pass: "back")
   earth(name: "")
   parallel(0deg, stroke: white + 0.7pt, pass: "front")
-  parallel(28.5deg, stroke: rgb("#fbbf24") + 0.8pt, pass: "front")
-  launch-orbit(28.5deg, 0deg, 45deg, stroke: white + 0.9pt, pass: "front")
+  meridian(0deg, stroke: white + 0.6pt, pass: "front")
+  circular-orbit((0.35, 0, 1), radius: 1.2, stroke: white + 0.9pt, pass: "front")
 
   let (x, y, depth) = sphere-point(28.5deg, 0deg)
   if depth > 0 {
@@ -183,14 +183,16 @@ Latitude parallels, surface points, and launch orbits use an orthographic view. 
 })
 ```
 
-`sphere-point` returns the projected `(x, y, depth)`. `launch-direction` returns the unit launch vector in the body frame. `partial-orbit` is exported from the same import. Match `radius` and `planet-radius` to the planet you draw, and keep the same `center`, `view-lat`, and `view-lon`.
+![Parallels, a meridian, circular orbits, and a launch heading on Earth](images/sphere.svg)
+
+`sphere-xyz` projects any body-frame point. `sphere-point` is the geographic case. `surface-direction` returns the unit tangent for an azimuth clockwise from north. `partial-orbit` is exported from the same import. Match helper radii to the planet, and keep the same `center`, `view-lat`, and `view-lon`.
 
 ### Solar System
 
 Combine orbits and bodies to build a full solar system diagram:
 
 ```typst
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 #import "@preview/cetz:0.5.0"
 #import "@preview/suiji:0.5.1": *
 #import cetz.draw: *

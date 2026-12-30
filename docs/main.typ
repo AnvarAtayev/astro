@@ -16,7 +16,7 @@ Import `astro` and `cetz`, open a canvas, and call any of the pre-defined body f
 
 ```typst
 #import "@preview/cetz:0.5.0"
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 
 #set page(width: auto, height: auto, fill: rgb("#050510"), margin: 20pt)
 
@@ -31,7 +31,7 @@ All body functions accept the same keyword arguments as `planet` (see below).
 
 = Pre-defined Bodies
 
-The following convenience functions are available after `import "@preview/astro:0.1.0": *`.
+The following convenience functions are available after `import "@preview/astro:0.2.0": *`.
 Each wraps `planet` with a realistic surface texture and a default radius scaled to real relative sizes.
 
 #table(
@@ -54,7 +54,7 @@ The example below draws all bodies side by side at their default radii:
 
 ```typst
 #import "@preview/cetz:0.5.0"
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 
 #set page(width: auto, height: auto, fill: rgb("#050510"))
 
@@ -79,7 +79,7 @@ The example below draws all bodies side by side at their default radii:
 Default radii and display names are also exported as dictionaries for layout arithmetic:
 
 ```typst
-#import "@preview/astro:0.1.0": dr, dn
+#import "@preview/astro:0.2.0": dr, dn
 
 // dr.at("earth") == 1.0   (radius in canvas units)
 // dn.at("earth") == "Earth"
@@ -125,7 +125,7 @@ The example below places the Earth and Moon on a dashed orbit line:
 
 ```typst
 #import "@preview/cetz:0.5.0"
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 
 #set page(width: auto, height: auto, fill: rgb("#050510"), margin: 20pt)
 
@@ -163,7 +163,7 @@ The `phase` parameter accepts the following string values. The same shadow overl
 
 ```typst
 #import "@preview/cetz:0.5.0"
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 
 #set page(width: auto, height: auto, fill: rgb("#050510"), margin: 20pt)
 
@@ -185,35 +185,40 @@ The `phase` parameter accepts the following string values. The same shadow overl
 
 = Sphere Geometry
 
-`sphere-point`, `parallel`, `launch-orbit`, and `launch-direction` draw orthographic sphere diagrams on a CeTZ canvas. The camera looks from latitude `view-lat` toward the central meridian `view-lon`. Screen `x` increases east, screen `y` increases north, and `depth > 0` faces the camera.
+Sphere overlays use one orthographic projection and one curve drawer. The camera looks from latitude `view-lat` toward the central meridian `view-lon`. Screen `x` increases east, screen `y` increases north, and `depth > 0` faces the camera.
 
-The far side of a parallel is hidden by the globe. A launch-orbit point is hidden when it is behind the planet and its projected distance from `center` is less than `planet-radius`. Use `pass: "back"`, then draw the planet, then `pass: "front"`. If `back-stroke` is `auto`, the far side uses a dashed, lighter stroke. If `back-stroke` is `none`, the far side is omitted.
+`sphere-curve` draws any parametric body-frame path and splits it into the far and near sides. `small-circle`, `parallel`, `meridian`, and `circular-orbit` are cases of that drawer. A surface point is hidden when `depth < 0`. An orbit point is hidden when it is behind the planet and its projected distance from `center` is less than `planet-radius`. Use `pass: "back"`, then draw the planet, then `pass: "front"`. If `back-stroke` is `auto`, the far side uses a dashed, lighter stroke. If `back-stroke` is `none`, the far side is omitted.
 
 #table(
   columns: (auto, 1fr),
   [*Function*], [*Description*],
+  [`sphere-xyz(x, y, z, ..)`], [Projected `(x, y, depth)` of a body-frame point, scaled by `radius`.],
   [`sphere-point(lat, lon, ..)`], [Projected `(x, y, depth)` of a geographic point.],
-  [`parallel(lat, ..)`], [Circle of constant latitude.],
-  [`launch-orbit(lat, lon, azimuth, ..)`], [Circular orbit from a launch site. `azimuth` is clockwise from north.],
-  [`launch-direction(lat, lon, azimuth)`], [Unit launch vector in the body frame.],
+  [`surface-direction(lat, lon, azimuth)`], [Unit tangent. `azimuth` is clockwise from north.],
+  [`sphere-curve(point-at, ..)`], [Parametric curve. `point-at(t)` returns canvas-unit `(x, y, z)`.],
+  [`small-circle(axis, angle, ..)`], [Circle at angular distance `angle` from `axis`.],
+  [`parallel(lat, ..)`], [Small circle about the pole.],
+  [`meridian(lon, start: -90deg, stop: 90deg, ..)`], [Meridian arc.],
+  [`circular-orbit(normal, ..)`], [Circular orbit whose plane is perpendicular to `normal`.],
+  [`launch-orbit(lat, lon, azimuth, ..)`], [`circular-orbit` for the plane spanned by the site and the launch heading.],
   [`partial-orbit(..)`], [Dashed or solid orbit arc. Also exported from the package entrypoint.],
 )
 
 ```typst
 #import "@preview/cetz:0.5.0"
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 
 #set page(width: auto, height: auto, fill: rgb("#050510"), margin: 20pt)
 
 #cetz.canvas({
   import cetz.draw: *
   parallel(0deg, stroke: white + 0.7pt, pass: "back")
-  parallel(28.5deg, stroke: rgb("#fbbf24") + 0.8pt, pass: "back")
-  launch-orbit(28.5deg, 0deg, 45deg, stroke: white + 0.9pt, pass: "back")
+  meridian(0deg, stroke: white + 0.6pt, pass: "back")
+  circular-orbit((0.35, 0, 1), radius: 1.2, stroke: white + 0.9pt, pass: "back")
   earth(name: "")
   parallel(0deg, stroke: white + 0.7pt, pass: "front")
-  parallel(28.5deg, stroke: rgb("#fbbf24") + 0.8pt, pass: "front")
-  launch-orbit(28.5deg, 0deg, 45deg, stroke: white + 0.9pt, pass: "front")
+  meridian(0deg, stroke: white + 0.6pt, pass: "front")
+  circular-orbit((0.35, 0, 1), radius: 1.2, stroke: white + 0.9pt, pass: "front")
 
   let (x, y, depth) = sphere-point(28.5deg, 0deg)
   if depth > 0 {
@@ -222,7 +227,9 @@ The far side of a parallel is hidden by the globe. A launch-orbit point is hidde
 })
 ```
 
-Match `radius` on `parallel` and `sphere-point`, and `planet-radius` on `launch-orbit`, to the planet radius. Use the same `center`, `view-lat`, and `view-lon` for every overlay on that globe.
+#image("../images/sphere.svg")
+
+Match helper radii to the planet radius. Use the same `center`, `view-lat`, and `view-lon` for every overlay on that globe.
 
 = Custom Bodies
 
@@ -246,7 +253,7 @@ For a more complete scene, the `solar_system` example arranges all bodies on ran
 ```typst
 #import "@preview/cetz:0.5.0"
 #import "@preview/suiji:0.5.1": *
-#import "@preview/astro:0.1.0": *
+#import "@preview/astro:0.2.0": *
 
 #set page(width: auto, height: auto, fill: rgb("#050510"), margin: 20pt)
 
