@@ -156,6 +156,35 @@ You can compose celestial bodies freely on a CeTZ canvas to diagram orbital syst
 
 ![Earth and Moon in orbit with a dashed elliptical path](images/orbit.svg)
 
+### Sphere geometry
+
+Latitude parallels, surface points, and launch orbits use an orthographic view. Draw the back half, then the planet, then the front half:
+
+```typst
+#import "@preview/astro:0.1.0": *
+#import "@preview/cetz:0.5.0"
+#import cetz.draw: *
+
+#set page(width: auto, height: auto, fill: rgb("#050510"), margin: 20pt)
+
+#cetz.canvas({
+  parallel(0deg, stroke: white + 0.7pt, pass: "back")
+  parallel(28.5deg, stroke: rgb("#fbbf24") + 0.8pt, pass: "back")
+  launch-orbit(28.5deg, 0deg, 45deg, stroke: white + 0.9pt, pass: "back")
+  earth(name: "")
+  parallel(0deg, stroke: white + 0.7pt, pass: "front")
+  parallel(28.5deg, stroke: rgb("#fbbf24") + 0.8pt, pass: "front")
+  launch-orbit(28.5deg, 0deg, 45deg, stroke: white + 0.9pt, pass: "front")
+
+  let (x, y, depth) = sphere-point(28.5deg, 0deg)
+  if depth > 0 {
+    circle((x, y), radius: 0.05, fill: rgb("#f97316"), stroke: none)
+  }
+})
+```
+
+`sphere-point` returns the projected `(x, y, depth)`. `launch-direction` returns the unit launch vector in the body frame. `partial-orbit` is exported from the same import. Match `radius` and `planet-radius` to the planet you draw, and keep the same `center`, `view-lat`, and `view-lon`.
+
 ### Solar System
 
 Combine orbits and bodies to build a full solar system diagram:

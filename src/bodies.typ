@@ -1,5 +1,7 @@
 #import "planet.typ": *
 #import "surfaces.typ": uranus-ring, neptune-ring
+#import "orbits.typ": partial-orbit
+#import "sphere.typ": sphere-point, parallel, launch-orbit, launch-direction
 
 // default radii
 #let dr = (
